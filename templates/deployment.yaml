@@ -17,6 +17,10 @@ spec:
     metadata:
       labels:
         {{- include "komga.labels" . | nindent 8 }}
+      {{- if .Values.metrics.enabled }}
+      annotations:
+        checksum/exporter: {{ .Files.Get "files/exporter.py" | sha256sum }}
+      {{- end }}
     spec:
       securityContext:
         runAsUser: {{ .Values.user }}
@@ -59,6 +63,31 @@ spec:
               mountPath: {{ required "each library needs a mountPath" .mountPath }}
               readOnly: {{ .readOnly | default false }}
             {{- end }}
+        {{- if .Values.metrics.enabled }}
+        - name: metrics
+          image: "python:{{ .Values.metrics.image.tag }}"
+          command: [python, -u, /scripts/exporter.py]
+          env:
+            - name: KOMGA_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "metrics.existingSecret is required when metrics are enabled" .Values.metrics.existingSecret }}
+                  key: username
+            - name: KOMGA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.metrics.existingSecret }}
+                  key: password
+          ports:
+            - name: metrics
+              containerPort: 9100
+          resources:
+            {{- toYaml .Values.metrics.resources | nindent 12 }}
+          volumeMounts:
+            - name: exporter
+              mountPath: /scripts
+              readOnly: true
+        {{- end }}
       {{- with .Values.affinity }}
       affinity:
         {{- toYaml . | nindent 8 }}
@@ -70,4 +99,9 @@ spec:
         {{- range .Values.libraries }}
         - name: library-{{ .name }}
           {{- toYaml (required "each library needs a volume" .volume) | nindent 10 }}
+        {{- end }}
+        {{- if .Values.metrics.enabled }}
+        - name: exporter
+          configMap:
+            name: {{ .Release.Name }}-exporter
         {{- end }}

@@ -36,6 +36,25 @@ libraries: []
 
 affinity: {}
 
+# Komga has no Prometheus endpoint, so a sidecar reads its actuator and serves /metrics.
+# existingSecret names a Secret with the keys username and password of a Komga admin.
+metrics:
+  enabled: false
+  existingSecret: ""
+  image:
+    tag: 3.14.10-alpine
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+  serviceMonitor:
+    enabled: false
+    # Extra labels on the ServiceMonitor, for a Prometheus that selects by label.
+    labels: {}
+  # A ConfigMap the Grafana dashboard sidecar picks up by its grafana_dashboard label.
+  dashboard:
+    enabled: false
+
 # A Gateway API HTTPRoute to the web UI.
 httpRoute:
   enabled: false

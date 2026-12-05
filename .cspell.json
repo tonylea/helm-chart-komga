@@ -13,6 +13,7 @@
   ],
   "words": [
     "appVersion",
+    "bargauge",
     "CIFS",
     "commitlint",
     "gotson",
@@ -24,7 +25,10 @@
     "Lucene",
     "nindent",
     "OPDS",
+    "piechart",
+    "readlists",
     "secretlint",
+    "servicemonitor",
     "tonylea",
     "unittest",
     "websecure",

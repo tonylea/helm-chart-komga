@@ -12,3 +12,8 @@ spec:
     - name: http
       port: 25600
       targetPort: http
+    {{- if .Values.metrics.enabled }}
+    - name: metrics
+      port: 9100
+      targetPort: metrics
+    {{- end }}

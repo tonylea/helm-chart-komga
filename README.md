@@ -13,7 +13,10 @@ The chart runs one replica:
 - A start-up, liveness and readiness probe on `/actuator/health`, which Komga answers without a login.
   Start-up gets 5 minutes, since Komga runs its database migrations before it listens.
 
-Komga's build has Spring's actuator but no Prometheus registry, so there is nothing to scrape, and the chart has no `ServiceMonitor` or dashboards.
+With `metrics.enabled`, the pod also runs a sidecar that serves Komga's actuator meters, per library and per task type, in Prometheus format on port 9100, and the Service gets a `metrics` port.
+The sidecar needs an existing Secret holding a Komga admin's `username` and `password`.
+An optional `ServiceMonitor` scrapes it, and an optional ConfigMap carries a Grafana dashboard for Grafana's sidecar to load.
+
 Libraries are added in Komga's web UI, from the folders mounted here.
 
 ## Values
@@ -33,6 +36,13 @@ Libraries are added in Komga's web UI, from the folders mounted here.
 | `httpRoute.enabled` | `false` |
 | `httpRoute.parentRefs` | none; required when enabled |
 | `httpRoute.hostnames` | none |
+| `metrics.enabled` | `false` |
+| `metrics.existingSecret` | none; required when enabled |
+| `metrics.image.tag` | the sidecar's [`python`](https://hub.docker.com/_/python) alpine tag |
+| `metrics.resources` | requests `cpu: 10m`, `memory: 32Mi`; no limits |
+| `metrics.serviceMonitor.enabled` | `false` |
+| `metrics.serviceMonitor.labels` | none |
+| `metrics.dashboard.enabled` | `false` |
 
 ### `/config` and its size
 
@@ -72,6 +82,7 @@ Each entry has a `name`, a `mountPath`, a `volume`, which is any Kubernetes volu
 
 - A storage class giving block storage for `/config`, the cluster's default unless named.
 - The Gateway API's `HTTPRoute` CRD, when `httpRoute.enabled` is set.
+- The Prometheus Operator's `ServiceMonitor` CRD, when `metrics.serviceMonitor.enabled` is set.
 
 ## Usage
 
