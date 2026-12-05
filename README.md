@@ -15,7 +15,7 @@ The chart runs one replica:
 
 With `metrics.enabled`, the pod also runs a sidecar that serves Komga's actuator meters, per library and per task type, in Prometheus format on port 9100, and the Service gets a `metrics` port.
 The sidecar needs an existing Secret holding a Komga admin's `username` and `password`.
-An optional `ServiceMonitor` scrapes it, and an optional ConfigMap carries a Grafana dashboard for Grafana's sidecar to load.
+An optional `ServiceMonitor` scrapes it.
 
 Libraries are added in Komga's web UI, from the folders mounted here.
 
@@ -42,7 +42,6 @@ Libraries are added in Komga's web UI, from the folders mounted here.
 | `metrics.resources` | requests `cpu: 10m`, `memory: 32Mi`; no limits |
 | `metrics.serviceMonitor.enabled` | `false` |
 | `metrics.serviceMonitor.labels` | none |
-| `metrics.dashboard.enabled` | `false` |
 
 ### `/config` and its size
 

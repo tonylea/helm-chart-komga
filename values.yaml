@@ -51,9 +51,6 @@ metrics:
     enabled: false
     # Extra labels on the ServiceMonitor, for a Prometheus that selects by label.
     labels: {}
-  # A ConfigMap the Grafana dashboard sidecar picks up by its grafana_dashboard label.
-  dashboard:
-    enabled: false
 
 # A Gateway API HTTPRoute to the web UI.
 httpRoute:
