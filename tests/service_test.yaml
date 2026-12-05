@@ -19,3 +19,18 @@ tests:
             app.kubernetes.io/instance: komga
       - notExists:
           path: spec.type
+
+  - it: adds the metrics port when metrics are enabled
+    set:
+      metrics.enabled: true
+      metrics.existingSecret: komga-admin
+    asserts:
+      - equal:
+          path: spec.ports
+          value:
+            - name: http
+              port: 25600
+              targetPort: http
+            - name: metrics
+              port: 9100
+              targetPort: metrics

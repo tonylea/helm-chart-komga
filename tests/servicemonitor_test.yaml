@@ -1,0 +1,48 @@
+suite: ServiceMonitor
+release:
+  name: komga
+templates:
+  - templates/servicemonitor.yaml
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders nothing without metrics, even when enabled
+    set:
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: scrapes the Service's metrics port
+    set:
+      metrics.enabled: true
+      metrics.existingSecret: komga-admin
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - isKind:
+          of: ServiceMonitor
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: komga
+            app.kubernetes.io/instance: komga
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: metrics
+              path: /metrics
+
+  - it: adds the extra labels
+    set:
+      metrics.enabled: true
+      metrics.existingSecret: komga-admin
+      metrics.serviceMonitor.enabled: true
+      metrics.serviceMonitor.labels:
+        release: prometheus
+    asserts:
+      - equal:
+          path: metadata.labels.release
+          value: prometheus

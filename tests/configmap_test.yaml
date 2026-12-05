@@ -1,0 +1,23 @@
+suite: ConfigMaps
+release:
+  name: komga
+templates:
+  - templates/configmap-exporter.yaml
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: holds the exporter script when metrics are enabled
+    set:
+      metrics.enabled: true
+      metrics.existingSecret: komga-admin
+    template: templates/configmap-exporter.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: komga-exporter
+      - matchRegex:
+          path: data["exporter.py"]
+          pattern: ThreadingHTTPServer

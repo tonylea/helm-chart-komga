@@ -36,6 +36,19 @@ libraries: []
 
 affinity: {}
 
+metrics:
+  enabled: false
+  existingSecret: ""
+  image:
+    tag: 3.14.10-alpine
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+  serviceMonitor:
+    enabled: false
+    labels: {}
+
 # A Gateway API HTTPRoute to the web UI.
 httpRoute:
   enabled: false
