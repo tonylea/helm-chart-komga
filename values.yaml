@@ -36,8 +36,6 @@ libraries: []
 
 affinity: {}
 
-# Komga has no Prometheus endpoint, so a sidecar reads its actuator and serves /metrics.
-# existingSecret names a Secret with the keys username and password of a Komga admin.
 metrics:
   enabled: false
   existingSecret: ""
@@ -49,7 +47,6 @@ metrics:
       memory: 32Mi
   serviceMonitor:
     enabled: false
-    # Extra labels on the ServiceMonitor, for a Prometheus that selects by label.
     labels: {}
 
 # A Gateway API HTTPRoute to the web UI.
