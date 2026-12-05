@@ -1,6 +1,6 @@
 {
   "name": "helm-chart-komga",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Deploys Komga, a media server for comics, manga, BDs and magazines",
   "private": true,
   "repository": {
